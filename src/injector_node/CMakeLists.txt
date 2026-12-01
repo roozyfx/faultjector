@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.40...4.4.2)
+cmake_minimum_required(VERSION 3.28...4.4.2)
 project(injector_node)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -11,16 +11,16 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(injector_core REQUIRED)
 
-add_executable(inject_fault src/main.cpp src/inject_fault.cpp)
+add_executable(inject_fault src/main.cpp)
 target_link_libraries(inject_fault PRIVATE
   injector_core::injector_core
   ${rclcpp_TARGETS}
   ${rclcpp_lifecycle_TARGETS})
 
 target_include_directories(inject_fault PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/>
   $<INSTALL_INTERFACE:include/${PROJECT_NAME}>)
-target_compile_features(inject_fault PUBLIC c_std_99 cxx_std_20) # Require C99 and C++20
+target_compile_features(inject_fault PUBLIC c_std_99 cxx_std_23) # Require C99 and C++23
 
 install(TARGETS inject_fault
   DESTINATION lib/${PROJECT_NAME})
