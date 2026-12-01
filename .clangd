@@ -1,0 +1,16 @@
+# Each colcon package has its own compile_commands.json in build/<pkg>/.
+# Paths are relative to this file.
+If:
+  PathMatch: src/injector_core/.*
+CompileFlags:
+  CompilationDatabase: build/injector_core
+---
+If:
+  PathMatch: src/injector_node/.*
+CompileFlags:
+  CompilationDatabase: build/injector_node
+---
+If:
+  PathMatch: src/scenario_runner/.*
+CompileFlags:
+  CompilationDatabase: build/scenario_runner
