@@ -97,8 +97,8 @@ std::string scenario_with_window(std::string_view window) {
       window));
 }
 
-const Fault& first_fault(const Scenario& scenario) {
-  return scenario.injections.at(0).faults.at(0);
+const Fault& first_fault(const std::shared_ptr<Scenario>& scenario) {
+  return scenario->injections.at(0).faults.at(0);
 }
 
 // Pointer to the @p T alternative of an optional variant, or nullptr if it is
@@ -125,7 +125,8 @@ class ScenarioParserTest : public ::testing::Test {
     std::filesystem::remove(path_, ec);
   }
 
-  std::expected<Scenario, std::string> parse(std::string_view yaml) {
+  std::expected<std::shared_ptr<Scenario>, std::string> parse(
+      std::string_view yaml) {
     std::ofstream(path_) << yaml;
     return parse_scenario(path_.string());
   }
@@ -189,12 +190,12 @@ TEST_F(ScenarioTopLevel, ParsesValidScenario) {
   const auto result = parse(to_yaml(valid_entries()));
   ASSERT_TRUE(result.has_value()) << result.error();
 
-  EXPECT_EQ(result->name, "test_scenario");
-  EXPECT_EQ(result->seed, 42u);
-  EXPECT_EQ(result->timeout, 10s);
-  EXPECT_EQ(result->record, (RecordList{"/odom", "/scan"}));
-  ASSERT_EQ(result->injections.size(), 1u);
-  ASSERT_EQ(result->injections[0].faults.size(), 1u);
+  EXPECT_EQ((*result)->name, "test_scenario");
+  EXPECT_EQ((*result)->seed, 42u);
+  EXPECT_EQ((*result)->timeout, 10s);
+  EXPECT_EQ((*result)->record, (RecordList{"/odom", "/scan"}));
+  ASSERT_EQ((*result)->injections.size(), 1u);
+  ASSERT_EQ((*result)->injections[0].faults.size(), 1u);
 }
 
 // The example in scenario.h, minus `assert`, which is not supported yet.
@@ -219,14 +220,14 @@ record: [/odom, /scan, /tf, /cmd_vel, /plan]
 )");
   ASSERT_TRUE(result.has_value()) << result.error();
 
-  EXPECT_EQ(result->name, "odom_lag_during_navigation");
-  EXPECT_EQ(result->seed, 20260907u);
-  EXPECT_EQ(result->timeout, 120s);
-  EXPECT_EQ(result->record,
+  EXPECT_EQ((*result)->name, "odom_lag_during_navigation");
+  EXPECT_EQ((*result)->seed, 20260907u);
+  EXPECT_EQ((*result)->timeout, 120s);
+  EXPECT_EQ((*result)->record,
             (RecordList{"/odom", "/scan", "/tf", "/cmd_vel", "/plan"}));
 
-  ASSERT_EQ(result->injections.size(), 1u);
-  const Injection& injection = result->injections[0];
+  ASSERT_EQ((*result)->injections.size(), 1u);
+  const Injection& injection = (*result)->injections[0];
   EXPECT_EQ(injection.topic, "/odom");
   EXPECT_EQ(injection.source, "/odom_raw");
 
@@ -265,7 +266,7 @@ TEST_F(ScenarioTopLevel, SeedCoversFullUint64Range) {
        {uint64_t{0}, std::numeric_limits<uint64_t>::max()}) {
     const auto result = parse(scenario_with("seed", std::to_string(seed)));
     ASSERT_TRUE(result.has_value()) << result.error();
-    EXPECT_EQ(result->seed, seed);
+    EXPECT_EQ((*result)->seed, seed);
   }
 }
 
@@ -290,7 +291,7 @@ TEST_F(ScenarioDuration, ParsesEveryUnit) {
   for (const auto& [text, expected] : cases) {
     const auto result = parse(scenario_with("timeout", text));
     ASSERT_TRUE(result.has_value()) << text << ": " << result.error();
-    EXPECT_EQ(result->timeout, expected) << text;
+    EXPECT_EQ((*result)->timeout, expected) << text;
   }
 }
 
@@ -300,7 +301,7 @@ TEST_F(ScenarioDuration, AcceptsUpTo365DaysInAnyUnit) {
                            "31536000000000us", "31536000000000000ns"}) {
     const auto result = parse(scenario_with("timeout", text));
     ASSERT_TRUE(result.has_value()) << text << ": " << result.error();
-    EXPECT_EQ(result->timeout, kMax) << text;
+    EXPECT_EQ((*result)->timeout, kMax) << text;
   }
 }
 
@@ -360,9 +361,9 @@ TEST_F(ScenarioInjection, ParsesInjectionsAndFaultsInOrder) {
       - {id: c, type: clock_skew, params: {offset: 5ms}})"));
   ASSERT_TRUE(result.has_value()) << result.error();
 
-  ASSERT_EQ(result->injections.size(), 2u);
-  const Injection& odom = result->injections[0];
-  const Injection& scan = result->injections[1];
+  ASSERT_EQ((*result)->injections.size(), 2u);
+  const Injection& odom = (*result)->injections[0];
+  const Injection& scan = (*result)->injections[1];
 
   EXPECT_EQ(odom.topic, "/odom");
   ASSERT_EQ(odom.faults.size(), 2u);
@@ -380,7 +381,7 @@ TEST_F(ScenarioInjection, ParsesInjectionsAndFaultsInOrder) {
 TEST_F(ScenarioInjection, SourceDefaultsToTopicWithRawSuffix) {
   const auto result = parse(to_yaml(valid_entries()));
   ASSERT_TRUE(result.has_value()) << result.error();
-  EXPECT_EQ(result->injections[0].source, "/odom_raw");
+  EXPECT_EQ((*result)->injections[0].source, "/odom_raw");
 }
 
 TEST_F(ScenarioInjection, ExplicitSourceIsKept) {
@@ -389,8 +390,8 @@ TEST_F(ScenarioInjection, ExplicitSourceIsKept) {
                     "[{topic: /odom, source: /wheel_odom, "
                     "faults: [{id: f, type: drop, params: {every_nth: 2}}]}]"));
   ASSERT_TRUE(result.has_value()) << result.error();
-  EXPECT_EQ(result->injections[0].topic, "/odom");
-  EXPECT_EQ(result->injections[0].source, "/wheel_odom");
+  EXPECT_EQ((*result)->injections[0].topic, "/odom");
+  EXPECT_EQ((*result)->injections[0].source, "/wheel_odom");
 }
 
 TEST_F(ScenarioInjection, TopicAndFaultsAreRequired) {
