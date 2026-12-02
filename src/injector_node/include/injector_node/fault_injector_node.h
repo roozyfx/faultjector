@@ -1,0 +1,63 @@
+#ifndef INJECTOR_NODE_INCLUDE_FAULT_INJECTOR_NODE_H_
+#define INJECTOR_NODE_INCLUDE_FAULT_INJECTOR_NODE_H_
+
+#include <memory>
+#include <rclcpp/node_options.hpp>
+#include <rclcpp_lifecycle/lifecycle_node.hpp>
+#include <rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp>
+#include <rclcpp_lifecycle/state.hpp>
+#include <string>
+#include <unordered_map>
+
+#include "injector_core/scenario.h"
+#include "pass_through.h"
+
+struct TopicInfo {
+  std::string topic_name;
+  std::string topic_type;
+  rclcpp::QoS qos_profile;
+};
+
+/**
+Lifecycle Node for Fault Injector inheriting from
+rclcpp_lifecycle::LifecycleNode, hence makes it possible to control the node's
+states via lifecycle services.
+For the state machine, check:
+https://design.ros2.org/articles/node_lifecycle.html
+ */
+class FaultInjectorNode : public rclcpp_lifecycle::LifecycleNode {
+  using LifecycleCbReturn =
+      rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
+
+  using Topic = std::string;
+  std::unordered_map<Topic, TopicInfo> topic_infos_;
+  std::shared_ptr<const fxcore::Scenario> scenario_;
+  using PassThroughUPtr = std::unique_ptr<PassThrough>;
+  std::unordered_map<Topic, PassThroughUPtr> pass_throughs_;
+
+ public:
+  explicit FaultInjectorNode(const std::string &node_name,
+                             std::shared_ptr<const fxcore::Scenario> scenario,
+                             bool intra_process_comms = false)
+      : rclcpp_lifecycle::LifecycleNode(
+            node_name,
+            rclcpp::NodeOptions().use_intra_process_comms(intra_process_comms)),
+        scenario_{scenario} {}
+
+  // Transition callback for state configuring
+  LifecycleCbReturn on_configure(const rclcpp_lifecycle::State &);
+
+  // Transition callback for state activating
+  LifecycleCbReturn on_activate(const rclcpp_lifecycle::State &state);
+
+  // Transition callback for state deactivating
+  LifecycleCbReturn on_deactivate(const rclcpp_lifecycle::State &state);
+
+  // Transition callback for state cleaningup
+  LifecycleCbReturn on_cleanup(const rclcpp_lifecycle::State &);
+
+  // Transition callback for state shutting down
+  LifecycleCbReturn on_shutdown(const rclcpp_lifecycle::State &state);
+};
+
+#endif  // INJECTOR_NODE_INCLUDE_FAULT_INJECTOR_NODE_H_

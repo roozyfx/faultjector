@@ -11,7 +11,12 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(injector_core REQUIRED)
 
-add_executable(inject_fault src/main.cpp)
+set (SRC
+      src/main.cpp
+      src/fault_injector_node.cpp
+      )
+
+add_executable(inject_fault ${SRC})
 target_link_libraries(inject_fault PRIVATE
   injector_core::injector_core
   ${rclcpp_TARGETS}
