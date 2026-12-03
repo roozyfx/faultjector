@@ -86,6 +86,9 @@ LifecycleCbReturn FaultInjectorNode::on_configure(
   } catch (const std::runtime_error &e) {
     RCLCPP_ERROR(get_logger(), "runtime error: %s", e.what());
     return cleanup_and_return(LifecycleCbReturn::ERROR);
+  } catch (const std::exception &e) {
+    RCLCPP_ERROR(get_logger(), "exception error: %s", e.what());
+    return cleanup_and_return(LifecycleCbReturn::ERROR);
   }
   return LifecycleCbReturn::SUCCESS;
 }
@@ -103,6 +106,9 @@ LifecycleCbReturn FaultInjectorNode::on_activate(
     }
   } catch (const std::runtime_error &e) {
     RCLCPP_ERROR(get_logger(), "OnActivate: runtime error: %s", e.what());
+    return cleanup_and_return(LifecycleCbReturn::ERROR);
+  } catch (const std::exception &e) {
+    RCLCPP_ERROR(get_logger(), "exception error: %s", e.what());
     return cleanup_and_return(LifecycleCbReturn::ERROR);
   }
 
