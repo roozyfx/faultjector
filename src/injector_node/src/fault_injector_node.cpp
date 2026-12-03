@@ -58,6 +58,13 @@ LifecycleCbReturn FaultInjectorNode::on_configure(
       // Write keep_last, since it is not recorded by
       // get_publishers_info_by_topic.
       qos.keep_last(10);  // TODO hard-coded 10
+      if (topic_infos_.contains(injection.source)) {
+        RCLCPP_ERROR(
+            get_logger(),
+            "%s already exists, check your scenario file for correctness.",
+            injection.source.c_str());
+        return cleanup_and_return(LifecycleCbReturn::FAILURE);
+      }
       topic_infos_.insert(
           {injection.source, TopicInfo{
                                  .topic_name = injection.topic,
