@@ -45,19 +45,19 @@ class FaultInjectorNode : public rclcpp_lifecycle::LifecycleNode {
         scenario_{scenario} {}
 
   // Transition callback for state configuring
-  LifecycleCbReturn on_configure(const rclcpp_lifecycle::State &);
+  LifecycleCbReturn on_configure(const rclcpp_lifecycle::State &state) final;
 
   // Transition callback for state activating
-  LifecycleCbReturn on_activate(const rclcpp_lifecycle::State &state);
+  LifecycleCbReturn on_activate(const rclcpp_lifecycle::State &state) final;
 
   // Transition callback for state deactivating
-  LifecycleCbReturn on_deactivate(const rclcpp_lifecycle::State &state);
+  LifecycleCbReturn on_deactivate(const rclcpp_lifecycle::State &state) final;
 
   // Transition callback for state cleaningup
-  LifecycleCbReturn on_cleanup(const rclcpp_lifecycle::State &);
+  LifecycleCbReturn on_cleanup(const rclcpp_lifecycle::State &state) final;
 
   // Transition callback for state shutting down
-  LifecycleCbReturn on_shutdown(const rclcpp_lifecycle::State &state);
+  LifecycleCbReturn on_shutdown(const rclcpp_lifecycle::State &state) final;
 };
 
 #endif  // INJECTOR_NODE_INCLUDE_FAULT_INJECTOR_NODE_H_
