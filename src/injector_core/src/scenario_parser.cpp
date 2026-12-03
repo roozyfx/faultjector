@@ -2,6 +2,9 @@
 
 #include <yaml-cpp/exceptions.h>
 #include <yaml-cpp/node/convert.h>
+#include <yaml-cpp/node/detail/impl.h>
+#include <yaml-cpp/node/node.h>
+#include <yaml-cpp/node/parse.h>
 
 #include <algorithm>
 #include <charconv>  // for from_chars
@@ -28,7 +31,6 @@
 #include "scenario.h"
 #include "timestamp.h"
 #include "window.h"
-#include "yaml-cpp/yaml.h"
 
 using namespace std::chrono_literals;
 
@@ -291,6 +293,10 @@ struct convert<Injection> {
 
     injection.topic = node["topic"].as<std::string>();
     injection.source = node["source"].as<std::string>(injection.topic + "_raw");
+    if (injection.topic == injection.source) {
+      throw YAML::RepresentationException(node.Mark(),
+                                          "Source cannot be the same as topic");
+    }
     if (node["faults"]) injection.faults = node["faults"].as<Faults>();
 
     return true;
