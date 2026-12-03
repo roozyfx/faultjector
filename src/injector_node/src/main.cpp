@@ -6,7 +6,7 @@
 #include "injector_node/fault_injector_node.h"
 #include "rclcpp/executors/single_threaded_executor.hpp"
 
-int main(int argc, char **argv) {
+int main(int argc, char** argv) {
   rclcpp::init(argc, argv);
   rclcpp::executors::SingleThreadedExecutor exe;
 

@@ -14,16 +14,16 @@
  */
 class PassThrough {
  public:
-  PassThrough(rclcpp_lifecycle::LifecycleNode &node,
-              const std::string &pub_topic_name,
-              const std::string &sub_topic_name, const std::string &topic_type,
-              const rclcpp::QoS &qos) {
+  PassThrough(rclcpp_lifecycle::LifecycleNode& node,
+              const std::string& pub_topic_name,
+              const std::string& sub_topic_name, const std::string& topic_type,
+              const rclcpp::QoS& qos) {
     // Create the publisher
     publisher_ = node.create_generic_publisher(pub_topic_name, topic_type, qos);
 
     auto subscriber_cb =
         [publisher = publisher_](
-            const std::shared_ptr<rclcpp::SerializedMessage> &msg) {
+            const std::shared_ptr<rclcpp::SerializedMessage>& msg) {
           // Pass the message through
           publisher->publish(*msg);
         };

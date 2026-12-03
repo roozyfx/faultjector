@@ -41,7 +41,7 @@ class FaultInjectorNode : public rclcpp_lifecycle::LifecycleNode {
 
  public:
   explicit FaultInjectorNode(
-      const std::string &node_name,
+      const std::string& node_name,
       std::shared_ptr<const fxcore::Scenario> scenario,
       bool intra_process_comms = false,
       std::chrono::milliseconds discovery_timeout = 300ms)
@@ -52,19 +52,19 @@ class FaultInjectorNode : public rclcpp_lifecycle::LifecycleNode {
         discovery_timeout_{discovery_timeout} {}
 
   // Transition callback for state configuring
-  LifecycleCbReturn on_configure(const rclcpp_lifecycle::State &state) final;
+  LifecycleCbReturn on_configure(const rclcpp_lifecycle::State& state) final;
 
   // Transition callback for state activating
-  LifecycleCbReturn on_activate(const rclcpp_lifecycle::State &state) final;
+  LifecycleCbReturn on_activate(const rclcpp_lifecycle::State& state) final;
 
   // Transition callback for state deactivating
-  LifecycleCbReturn on_deactivate(const rclcpp_lifecycle::State &state) final;
+  LifecycleCbReturn on_deactivate(const rclcpp_lifecycle::State& state) final;
 
   // Transition callback for state cleaningup
-  LifecycleCbReturn on_cleanup(const rclcpp_lifecycle::State &state) final;
+  LifecycleCbReturn on_cleanup(const rclcpp_lifecycle::State& state) final;
 
   // Transition callback for state shutting down
-  LifecycleCbReturn on_shutdown(const rclcpp_lifecycle::State &state) final;
+  LifecycleCbReturn on_shutdown(const rclcpp_lifecycle::State& state) final;
 };
 
 #endif  // INJECTOR_NODE_INCLUDE_FAULT_INJECTOR_NODE_H_
