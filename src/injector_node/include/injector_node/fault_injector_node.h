@@ -37,12 +37,13 @@ class FaultInjectorNode : public rclcpp_lifecycle::LifecycleNode {
   std::unordered_map<Topic, PassThroughUPtr> pass_throughs_;
   std::chrono::milliseconds discovery_timeout_{300ms};
 
+  LifecycleCbReturn cleanup_and_return(LifecycleCbReturn return_state);
 
  public:
   explicit FaultInjectorNode(
-const std::string &node_name,
-                             std::shared_ptr<const fxcore::Scenario> scenario,
-                             bool intra_process_comms = false,
+      const std::string &node_name,
+      std::shared_ptr<const fxcore::Scenario> scenario,
+      bool intra_process_comms = false,
       std::chrono::milliseconds discovery_timeout = 300ms)
       : rclcpp_lifecycle::LifecycleNode(
             node_name,

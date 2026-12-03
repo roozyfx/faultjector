@@ -35,7 +35,7 @@ LifecycleCbReturn FaultInjectorNode::on_configure(
         RCLCPP_ERROR(get_logger(),
                      "Topic %s not found. Check if the node is running.",
                      injection.source.c_str());
-        return LifecycleCbReturn::FAILURE;
+        return cleanup_and_return(LifecycleCbReturn::FAILURE);
       } else if (topic_infos.size() > 1) {  // There are multiple Nodes
                                             // publishing to the same topic
         const auto &front{topic_infos.front()};
@@ -46,7 +46,7 @@ LifecycleCbReturn FaultInjectorNode::on_configure(
           if (front.qos_profile() != el.qos_profile() ||
               front.topic_type() != el.topic_type()) {
             RCLCPP_ERROR(get_logger(), "QoS profile or topic type mismatch");
-            return LifecycleCbReturn::FAILURE;
+            return cleanup_and_return(LifecycleCbReturn::FAILURE);
           }
         }
       }
@@ -68,18 +68,17 @@ LifecycleCbReturn FaultInjectorNode::on_configure(
       RCLCPP_INFO(get_logger(), "node: %s%s", entry.node_namespace().c_str(),
                   entry.node_name().c_str());
       RCLCPP_INFO(get_logger(), "topic_type: %s", entry.topic_type().c_str());
-
-      // TODO Clean up, just for debugging
-      for (auto [src, info] : topic_infos_) {
-        std::println("{}: ({} ⮊➸⟹ {})", src, info.topic_name, info.topic_type);
-      }
+    }
+    // TODO Clean up, just for debugging
+    for (const auto &[src, info] : topic_infos_) {
+      std::println("{}: ({} ⮊➸⟹ {})", src, info.topic_name, info.topic_type);
     }
   } catch (const rclcpp::exceptions::InvalidTopicNameError &e) {
     RCLCPP_ERROR(get_logger(), "Invalid topic name: %s", e.what());
-    return LifecycleCbReturn::ERROR;
+    return cleanup_and_return(LifecycleCbReturn::ERROR);
   } catch (const std::runtime_error &e) {
     RCLCPP_ERROR(get_logger(), "runtime error: %s", e.what());
-    return LifecycleCbReturn::ERROR;
+    return cleanup_and_return(LifecycleCbReturn::ERROR);
   }
   return LifecycleCbReturn::SUCCESS;
 }
@@ -97,7 +96,7 @@ LifecycleCbReturn FaultInjectorNode::on_activate(
     }
   } catch (const std::runtime_error &e) {
     RCLCPP_ERROR(get_logger(), "OnActivate: runtime error: %s", e.what());
-    return LifecycleCbReturn::ERROR;
+    return cleanup_and_return(LifecycleCbReturn::ERROR);
   }
 
   return LifecycleCbReturn::SUCCESS;
@@ -110,14 +109,11 @@ LifecycleCbReturn FaultInjectorNode::on_deactivate(
   RCLCPP_INFO(get_logger(), "on_deactivate() is called.");
 
   try {
-    for (auto &[topic, v] : pass_throughs_) {
-      v.reset();
-    }
+    return cleanup_and_return(LifecycleCbReturn::SUCCESS);
   } catch (const std::exception &e) {
     RCLCPP_ERROR(get_logger(), "OnDeactivate: runtime error: %s", e.what());
-    return LifecycleCbReturn::ERROR;
+    return cleanup_and_return(LifecycleCbReturn::ERROR);
   }
-  return LifecycleCbReturn::SUCCESS;
 }
 
 // Transition callback for state cleaningup
@@ -125,9 +121,7 @@ LifecycleCbReturn FaultInjectorNode::on_cleanup(
     const rclcpp_lifecycle::State &) {
   RCLCPP_INFO(get_logger(), "on cleanup is called.");
 
-  topic_infos_.clear();
-
-  return LifecycleCbReturn::SUCCESS;
+  return cleanup_and_return(LifecycleCbReturn::SUCCESS);
 }
 
 // Transition callback for state shutting down
@@ -136,5 +130,12 @@ LifecycleCbReturn FaultInjectorNode::on_shutdown(
   RCLCPP_INFO(get_logger(), "on shutdown is called from state %s.",
               state.label().c_str());
 
-  return LifecycleCbReturn::SUCCESS;
+  return cleanup_and_return(LifecycleCbReturn::SUCCESS);
+}
+
+LifecycleCbReturn FaultInjectorNode::cleanup_and_return(
+    LifecycleCbReturn return_state) {
+  topic_infos_.clear();
+  pass_throughs_.clear();
+  return return_state;
 }
