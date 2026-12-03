@@ -1,2 +1,6 @@
 ---
 BasedOnStyle: Google
+DerivePointerAlignment: false
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+ColumnLimit: 120
