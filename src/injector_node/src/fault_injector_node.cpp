@@ -3,6 +3,7 @@
 #include <chrono>
 #include <memory>
 #include <print>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -26,7 +27,7 @@ LifecycleCbReturn FaultInjectorNode::on_configure(
           get_publishers_info_by_topic(injection.source)};
       auto tic = std::chrono::steady_clock::now();
       // TODO do-while instead
-      while (std::chrono::steady_clock::now() - tic < scenario_->timeout &&
+      while (std::chrono::steady_clock::now() - tic < discovery_timeout_ &&
              topic_infos.empty()) {
         topic_infos = get_publishers_info_by_topic(injection.source);
       }

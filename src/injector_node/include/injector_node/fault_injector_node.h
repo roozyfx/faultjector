@@ -12,6 +12,7 @@
 #include "injector_core/scenario.h"
 #include "pass_through.h"
 
+using namespace std::chrono_literals;
 struct TopicInfo {
   std::string topic_name;
   std::string topic_type;
@@ -34,15 +35,20 @@ class FaultInjectorNode : public rclcpp_lifecycle::LifecycleNode {
   std::shared_ptr<const fxcore::Scenario> scenario_;
   using PassThroughUPtr = std::unique_ptr<PassThrough>;
   std::unordered_map<Topic, PassThroughUPtr> pass_throughs_;
+  std::chrono::milliseconds discovery_timeout_{300ms};
+
 
  public:
-  explicit FaultInjectorNode(const std::string &node_name,
+  explicit FaultInjectorNode(
+const std::string &node_name,
                              std::shared_ptr<const fxcore::Scenario> scenario,
-                             bool intra_process_comms = false)
+                             bool intra_process_comms = false,
+      std::chrono::milliseconds discovery_timeout = 300ms)
       : rclcpp_lifecycle::LifecycleNode(
             node_name,
             rclcpp::NodeOptions().use_intra_process_comms(intra_process_comms)),
-        scenario_{scenario} {}
+        scenario_{scenario},
+        discovery_timeout_{discovery_timeout} {}
 
   // Transition callback for state configuring
   LifecycleCbReturn on_configure(const rclcpp_lifecycle::State &state) final;
