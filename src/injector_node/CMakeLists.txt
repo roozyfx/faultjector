@@ -14,6 +14,7 @@ find_package(injector_core REQUIRED)
 set (SRC
       src/main.cpp
       src/fault_injector_node.cpp
+      src/pass_through_node.cpp
       )
 
 add_executable(inject_fault ${SRC})
