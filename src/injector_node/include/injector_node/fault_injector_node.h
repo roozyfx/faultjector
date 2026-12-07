@@ -27,8 +27,12 @@ For the state machine, check:
 https://design.ros2.org/articles/node_lifecycle.html
  */
 class FaultInjectorNode : public rclcpp_lifecycle::LifecycleNode {
-  using LifecycleCbReturn =
-      rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
+  struct TopicInfo {
+    std::string topic_name;
+    std::string topic_type;
+    rclcpp::QoS qos_profile;
+    std::shared_ptr<const fxcore::Faults> faults;
+  };
 
   using Topic = std::string;
   std::unordered_map<Topic, TopicInfo> topic_infos_;
