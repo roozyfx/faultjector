@@ -2,6 +2,7 @@
 #define INJECTOR_CORE_INCLUDE_MESSAGE_H
 
 #include <concepts>
+#include <cstdint>
 
 #include "timestamp.h"
 
