@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <exception>
+#include <memory>
 #include <print>
 #include <rclcpp/exceptions/exceptions.hpp>
 #include <rclcpp/logging.hpp>
@@ -13,6 +14,9 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+
+#include "injector_core/fault.h"
+#include "injector_node/injector.h"
 
 using LifecycleCbReturn =
     rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
@@ -104,7 +108,11 @@ LifecycleCbReturn FaultInjectorNode::on_activate(
   RCLCPP_INFO(get_logger(), "on_activate() is called.");
   try {
     for (const auto& [src_topic, info] : topic_infos_) {
-      // TODO
+      RCLCPP_INFO(get_logger(), "Injecting into topic %s", src_topic.c_str());
+      RCLCPP_INFO(get_logger(), "Faults count: %zu", info.faults.size());
+      injectors_[src_topic] = std::make_unique<Injector>(
+          *this, info.topic_name, src_topic, info.topic_type, info.qos_profile,
+          scenario_.seed, info.faults);
     }
   }
   // to catch invalid topic names during publishing
@@ -155,12 +163,13 @@ LifecycleCbReturn FaultInjectorNode::on_shutdown(
 
 LifecycleCbReturn FaultInjectorNode::clear_injectors_and_return(
     LifecycleCbReturn return_state) {
-  // TODO
+  injectors_.clear();
   return return_state;
 }
 
 LifecycleCbReturn FaultInjectorNode::cleanup_and_return(
     LifecycleCbReturn return_state) {
   topic_infos_.clear();
+  injectors_.clear();
   return return_state;
 }

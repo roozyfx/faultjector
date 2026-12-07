@@ -2,6 +2,7 @@
 #define INJECTOR_NODE_INCLUDE_FAULT_INJECTOR_NODE_H_
 
 #include <chrono>
+#include <memory>
 #include <rclcpp/node_options.hpp>
 #include <rclcpp/qos.hpp>
 #include <rclcpp_lifecycle/lifecycle_node.hpp>
@@ -10,6 +11,7 @@
 #include <string>
 #include <unordered_map>
 
+#include "injector.h"
 #include "injector_core/fault.h"
 #include "injector_core/scenario.h"
 
@@ -33,6 +35,9 @@ class FaultInjectorNode : public rclcpp_lifecycle::LifecycleNode {
   std::unordered_map<Topic, TopicInfo> topic_infos_;
   fxcore::Scenario scenario_;
   std::chrono::milliseconds discovery_timeout_{300ms};
+
+  using InjectorUPtr = std::unique_ptr<Injector>;
+  std::unordered_map<Topic, InjectorUPtr> injectors_;
 
   using LifecycleCbReturn =
       rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
