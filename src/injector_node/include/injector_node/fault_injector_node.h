@@ -1,8 +1,10 @@
 #ifndef INJECTOR_NODE_INCLUDE_FAULT_INJECTOR_NODE_H_
 #define INJECTOR_NODE_INCLUDE_FAULT_INJECTOR_NODE_H_
 
+#include <chrono>
 #include <memory>
 #include <rclcpp/node_options.hpp>
+#include <rclcpp/qos.hpp>
 #include <rclcpp_lifecycle/lifecycle_node.hpp>
 #include <rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp>
 #include <rclcpp_lifecycle/state.hpp>
@@ -10,15 +12,8 @@
 #include <unordered_map>
 
 #include "injector_core/scenario.h"
-#include "pass_through.h"
 
 using namespace std::chrono_literals;
-struct TopicInfo {
-  std::string topic_name;
-  std::string topic_type;
-  rclcpp::QoS qos_profile;
-};
-
 /**
 Lifecycle Node for Fault Injector inheriting from
 rclcpp_lifecycle::LifecycleNode, hence makes it possible to control the node's
@@ -36,23 +31,24 @@ class FaultInjectorNode : public rclcpp_lifecycle::LifecycleNode {
 
   using Topic = std::string;
   std::unordered_map<Topic, TopicInfo> topic_infos_;
-  std::shared_ptr<const fxcore::Scenario> scenario_;
-  using PassThroughUPtr = std::unique_ptr<PassThrough>;
-  std::unordered_map<Topic, PassThroughUPtr> pass_throughs_;
+  fxcore::Scenario scenario_;
   std::chrono::milliseconds discovery_timeout_{300ms};
+
+
+  using LifecycleCbReturn =
+      rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
   LifecycleCbReturn cleanup_and_return(LifecycleCbReturn return_state);
 
  public:
   explicit FaultInjectorNode(
-      const std::string& node_name,
-      std::shared_ptr<const fxcore::Scenario> scenario,
+      const std::string& node_name, fxcore::Scenario scenario,
       bool intra_process_comms = false,
       std::chrono::milliseconds discovery_timeout = 300ms)
       : rclcpp_lifecycle::LifecycleNode(
             node_name,
             rclcpp::NodeOptions().use_intra_process_comms(intra_process_comms)),
-        scenario_{scenario},
+        scenario_{std::move(scenario)},
         discovery_timeout_{discovery_timeout} {}
 
   // Transition callback for state configuring

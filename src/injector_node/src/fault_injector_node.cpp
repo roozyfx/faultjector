@@ -18,11 +18,12 @@ using LifecycleCbReturn =
 
 // Transition callback for state configuring
 LifecycleCbReturn FaultInjectorNode::on_configure(
-    const rclcpp_lifecycle::State&) {
+    const rclcpp_lifecycle::State& state) {
+  LifecycleNode::on_configure(state);
   RCLCPP_INFO(get_logger(), "on_configure() is called.");
 
   try {
-    for (const auto& injection : scenario_->injections) {
+    for (const auto& injection : scenario_.injections) {
       std::vector<rclcpp::TopicEndpointInfo> topic_infos{
           get_publishers_info_by_topic(injection.source)};
       auto tic = std::chrono::steady_clock::now();
