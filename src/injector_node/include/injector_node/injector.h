@@ -41,8 +41,10 @@ class Injector {
   void update_timer(const fxcore::Timestamp& now) {
     if (pipeline_.next_due()) {
       const auto period{*pipeline_.next_due() - now};
-      if (period <= fxcore::zero_duration) return;
-
+      if (period <= fxcore::zero_duration) {
+        timer_->cancel();
+        return;
+      }
       timer_ = node_.create_timer(period, [this] { on_timer(); });
     } else {
       if (timer_) timer_->cancel();
