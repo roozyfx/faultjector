@@ -15,7 +15,6 @@
 #include <expected>
 #include <format>
 #include <initializer_list>
-#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -305,21 +304,20 @@ struct convert<Injection> {
 }  // namespace YAML
 
 namespace {
-std::expected<std::shared_ptr<Scenario>, std::string> parse_root(
-    const YAML::Node& root) {
+std::expected<Scenario, std::string> parse_root(const YAML::Node& root) {
   try {
     // FIXME add "assert"
     // check_keys(root,{"name", "seed", "timeout", "injections", "record",
     // "assert"});
     check_keys(root, {"name", "seed", "timeout", "injections", "record"});
-    auto scenario = std::make_shared<Scenario>();
-    scenario->name = root["name"].as<std::string>();
-    scenario->seed = root["seed"].as<uint64_t>();
-    scenario->timeout = to_duration(root["timeout"]);
-    scenario->injections = root["injections"].as<Injections>();
+    Scenario scenario;
+    scenario.name = root["name"].as<std::string>();
+    scenario.seed = root["seed"].as<uint64_t>();
+    scenario.timeout = to_duration(root["timeout"]);
+    scenario.injections = root["injections"].as<Injections>();
     // Check if ids are unique
     std::unordered_set<std::string> ids;
-    for (const auto& inj : scenario->injections) {
+    for (const auto& inj : scenario.injections) {
       for (const auto& fault : inj.faults) {
         if (ids.contains(fault.id)) {
           return std::unexpected(std::format(
@@ -328,7 +326,7 @@ std::expected<std::shared_ptr<Scenario>, std::string> parse_root(
         ids.insert(fault.id);
       }
     }
-    scenario->record = root["record"].as<std::vector<std::string>>();
+    scenario.record = root["record"].as<std::vector<std::string>>();
     // FIXME missing YAML decoder for assertion
     // scenario.assert = root["assert"].as<Assertion>();
     return scenario;
@@ -338,7 +336,7 @@ std::expected<std::shared_ptr<Scenario>, std::string> parse_root(
 }
 }  // namespace
 
-std::expected<std::shared_ptr<Scenario>, std::string> fxcore::parse_scenario(
+std::expected<Scenario, std::string> fxcore::parse_scenario(
     std::string_view scenario_file) {
   try {
     YAML::Node root = YAML::LoadFile(std::string(scenario_file));
