@@ -38,9 +38,21 @@ class Injector {
     }
   }
 
+  void update_timer(const fxcore::Timestamp& now) {
+    if (pipeline_.next_due()) {
+      const auto period{*pipeline_.next_due() - now};
+      if (period <= fxcore::zero_duration) return;
+
+      timer_ = node_.create_timer(period, [this] { on_timer(); });
+    } else {
+      if (timer_) timer_->cancel();
+    }
+  }
+
   void on_timer() {
     auto now{to_timestamp(clock_->now())};
     drain(now);
+    update_timer(now);
   }
 
   void on_subscribe(const Payload& msg) {
@@ -53,6 +65,7 @@ class Injector {
     pipeline_.submit(message, events_);
 
     drain(now);
+    update_timer(now);
   };
 
  public:
