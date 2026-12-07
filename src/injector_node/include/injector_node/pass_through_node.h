@@ -16,12 +16,6 @@
 #include "pass_through.h"
 
 using namespace std::chrono_literals;
-struct TopicInfo {
-  std::string topic_name;
-  std::string topic_type;
-  rclcpp::QoS qos_profile;
-};
-
 /**
 Passthrough Lifecycle Node, inheriting from rclcpp_lifecycle::LifecycleNode,
 hence makes it possible to control the node's states via lifecycle services.
@@ -29,8 +23,11 @@ Forthe state machine, check:
 https://design.ros2.org/articles/node_lifecycle.html
  */
 class PassThroughNode : public rclcpp_lifecycle::LifecycleNode {
-  using LifecycleCbReturn =
-      rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
+  struct TopicInfo {
+    std::string topic_name;
+    std::string topic_type;
+    rclcpp::QoS qos_profile;
+  };
 
   using Topic = std::string;
   std::unordered_map<Topic, TopicInfo> topic_infos_;
@@ -40,6 +37,8 @@ class PassThroughNode : public rclcpp_lifecycle::LifecycleNode {
   using PassThroughUPtr = std::unique_ptr<PassThrough>;
   std::unordered_map<Topic, PassThroughUPtr> pass_throughs_;
 
+  using LifecycleCbReturn =
+      rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
   LifecycleCbReturn cleanup_and_return(LifecycleCbReturn return_state);
 
  public:
