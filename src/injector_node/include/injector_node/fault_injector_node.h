@@ -2,7 +2,6 @@
 #define INJECTOR_NODE_INCLUDE_FAULT_INJECTOR_NODE_H_
 
 #include <chrono>
-#include <memory>
 #include <rclcpp/node_options.hpp>
 #include <rclcpp/qos.hpp>
 #include <rclcpp_lifecycle/lifecycle_node.hpp>
@@ -11,6 +10,7 @@
 #include <string>
 #include <unordered_map>
 
+#include "injector_core/fault.h"
 #include "injector_core/scenario.h"
 
 using namespace std::chrono_literals;
@@ -20,13 +20,13 @@ rclcpp_lifecycle::LifecycleNode, hence makes it possible to control the node's
 states via lifecycle services.
 For the state machine, check:
 https://design.ros2.org/articles/node_lifecycle.html
- */
+*/
 class FaultInjectorNode : public rclcpp_lifecycle::LifecycleNode {
   struct TopicInfo {
     std::string topic_name;
     std::string topic_type;
     rclcpp::QoS qos_profile;
-    std::shared_ptr<const fxcore::Faults> faults;
+    fxcore::Faults faults;
   };
 
   using Topic = std::string;
@@ -34,10 +34,10 @@ class FaultInjectorNode : public rclcpp_lifecycle::LifecycleNode {
   fxcore::Scenario scenario_;
   std::chrono::milliseconds discovery_timeout_{300ms};
 
-
   using LifecycleCbReturn =
       rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
+  LifecycleCbReturn clear_injectors_and_return(LifecycleCbReturn return_state);
   LifecycleCbReturn cleanup_and_return(LifecycleCbReturn return_state);
 
  public:

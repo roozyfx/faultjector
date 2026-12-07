@@ -1,17 +1,18 @@
 #include "injector_node/fault_injector_node.h"
 
 #include <chrono>
-#include <memory>
+#include <exception>
 #include <print>
+#include <rclcpp/exceptions/exceptions.hpp>
+#include <rclcpp/logging.hpp>
+#include <rclcpp/qos.hpp>
+#include <rclcpp_lifecycle/lifecycle_node.hpp>
+#include <rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp>
+#include <rclcpp_lifecycle/state.hpp>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <vector>
-
-#include "rclcpp/logging.hpp"
-#include "rclcpp/qos.hpp"
-#include "rclcpp_lifecycle/lifecycle_node.hpp"
-#include "rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp"
-#include "rclcpp_lifecycle/state.hpp"
 
 using LifecycleCbReturn =
     rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
@@ -37,8 +38,9 @@ LifecycleCbReturn FaultInjectorNode::on_configure(
                      "Topic %s not found. Check if the node is running.",
                      injection.source.c_str());
         return cleanup_and_return(LifecycleCbReturn::FAILURE);
-      } else if (topic_infos.size() > 1) {  // There are multiple Nodes
-                                            // publishing to the same topic
+      }
+      if (topic_infos.size() > 1) {  // There are multiple Nodes
+                                     // publishing to the same topic
         const auto& front{topic_infos.front()};
         // Check if all have the same topic type and qos profile. If not,
         // that's an error.
@@ -66,12 +68,12 @@ LifecycleCbReturn FaultInjectorNode::on_configure(
             injection.source.c_str());
         return cleanup_and_return(LifecycleCbReturn::FAILURE);
       }
+      // TODO Add and fill in event times
       topic_infos_.insert(
-          {injection.source, TopicInfo{
-                                 .topic_name = injection.topic,
-                                 .topic_type = entry.topic_type(),
-                                 .qos_profile = qos,
-                             }});
+          {injection.source, TopicInfo{.topic_name = injection.topic,
+                                       .topic_type = entry.topic_type(),
+                                       .qos_profile = qos,
+                                       .faults = injection.faults}});
 
       RCLCPP_INFO(get_logger(), "node: %s%s", entry.node_namespace().c_str(),
                   entry.node_name().c_str());
@@ -102,20 +104,19 @@ LifecycleCbReturn FaultInjectorNode::on_activate(
   RCLCPP_INFO(get_logger(), "on_activate() is called.");
   try {
     for (const auto& [src_topic, info] : topic_infos_) {
-      pass_throughs_[src_topic] = std::make_unique<PassThrough>(
-          *this, info.topic_name, src_topic, info.topic_type, info.qos_profile);
+      // TODO
     }
   }
   // to catch invalid topic names during publishing
   catch (const rclcpp::exceptions::InvalidTopicNameError& e) {
     RCLCPP_ERROR(get_logger(), "Invalid topic name: %s", e.what());
-    return cleanup_and_return(LifecycleCbReturn::FAILURE);
+    return clear_injectors_and_return(LifecycleCbReturn::FAILURE);
   } catch (const std::runtime_error& e) {
     RCLCPP_ERROR(get_logger(), "OnActivate: runtime error: %s", e.what());
-    return cleanup_and_return(LifecycleCbReturn::FAILURE);
+    return clear_injectors_and_return(LifecycleCbReturn::FAILURE);
   } catch (const std::exception& e) {
     RCLCPP_ERROR(get_logger(), "exception error: %s", e.what());
-    return cleanup_and_return(LifecycleCbReturn::FAILURE);
+    return clear_injectors_and_return(LifecycleCbReturn::FAILURE);
   }
 
   return LifecycleCbReturn::SUCCESS;
@@ -128,10 +129,10 @@ LifecycleCbReturn FaultInjectorNode::on_deactivate(
   RCLCPP_INFO(get_logger(), "on_deactivate() is called.");
 
   try {
-    return cleanup_and_return(LifecycleCbReturn::SUCCESS);
+    return clear_injectors_and_return(LifecycleCbReturn::SUCCESS);
   } catch (const std::exception& e) {
     RCLCPP_ERROR(get_logger(), "OnDeactivate: runtime error: %s", e.what());
-    return cleanup_and_return(LifecycleCbReturn::ERROR);
+    return clear_injectors_and_return(LifecycleCbReturn::ERROR);
   }
 }
 
@@ -152,9 +153,14 @@ LifecycleCbReturn FaultInjectorNode::on_shutdown(
   return cleanup_and_return(LifecycleCbReturn::SUCCESS);
 }
 
+LifecycleCbReturn FaultInjectorNode::clear_injectors_and_return(
+    LifecycleCbReturn return_state) {
+  // TODO
+  return return_state;
+}
+
 LifecycleCbReturn FaultInjectorNode::cleanup_and_return(
     LifecycleCbReturn return_state) {
   topic_infos_.clear();
-  pass_throughs_.clear();
   return return_state;
 }
