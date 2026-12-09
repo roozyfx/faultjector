@@ -35,7 +35,7 @@ int main(int argc, char** argv) {
 
   if (!scenario_file) {
     RCLCPP_ERROR(rclcpp::get_logger("main"),
-                 "Usage: ros2 run injector_node inject_fault "
+                 "Usage: ros2 run faultjector injector_node "
                  "[--pass_through] scenario_file.yaml");
     rclcpp::shutdown();
     return EXIT_FAILURE;
@@ -49,12 +49,12 @@ int main(int argc, char** argv) {
 
   if (pass_through) {
     auto lc_node = std::make_shared<PassThroughNode>(
-        "fault_injector", std::move(*scenario), false);
+        "injector_node", std::move(*scenario), false);
     exe.add_node(lc_node->get_node_base_interface());
     exe.spin();
   } else {
     auto lc_node = std::make_shared<FaultInjectorNode>(
-        "fault_injector", std::move(*scenario), false);
+        "injector_node", std::move(*scenario), false);
     exe.add_node(lc_node->get_node_base_interface());
     exe.spin();
   }

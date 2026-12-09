@@ -8,7 +8,7 @@ CompileFlags:
 If:
   PathMatch: src/injector_node/.*
 CompileFlags:
-  CompilationDatabase: build/injector_node
+  CompilationDatabase: build/faultjector
 ---
 If:
   PathMatch: src/scenario_runner/.*

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28...4.4.2)
-project(injector_node)
+project(faultjector)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
@@ -17,18 +17,18 @@ set (SRC
       src/pass_through_node.cpp
       )
 
-add_executable(inject_fault ${SRC})
-target_link_libraries(inject_fault PRIVATE
+add_executable(injector_node ${SRC})
+target_link_libraries(injector_node PRIVATE
   injector_core::injector_core
   ${rclcpp_TARGETS}
   ${rclcpp_lifecycle_TARGETS})
 
-target_include_directories(inject_fault PUBLIC
+target_include_directories(injector_node PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/>
   $<INSTALL_INTERFACE:include/${PROJECT_NAME}>)
-target_compile_features(inject_fault PUBLIC c_std_99 cxx_std_23) # Require C99 and C++23
+target_compile_features(injector_node PUBLIC c_std_99 cxx_std_23) # Require C99 and C++23
 
-install(TARGETS inject_fault
+install(TARGETS injector_node
   DESTINATION lib/${PROJECT_NAME})
 
 # if(BUILD_TESTING)
