@@ -26,7 +26,7 @@ LifecycleCbReturn PassThroughNode::on_configure(
   RCLCPP_INFO(get_logger(), "on_configure() is called.");
 
   try {
-    for (const auto& injection : scenario_->injections) {
+    for (const auto& injection : scenario_.injections) {
       std::vector<rclcpp::TopicEndpointInfo> topic_infos{
           get_publishers_info_by_topic(injection.source)};
       auto tic = std::chrono::steady_clock::now();

@@ -31,7 +31,7 @@ class PassThroughNode : public rclcpp_lifecycle::LifecycleNode {
 
   using Topic = std::string;
   std::unordered_map<Topic, TopicInfo> topic_infos_;
-  std::shared_ptr<const fxcore::Scenario> scenario_;
+  const fxcore::Scenario& scenario_;
   std::chrono::milliseconds discovery_timeout_{300ms};
 
   using PassThroughUPtr = std::unique_ptr<PassThrough>;
@@ -42,11 +42,10 @@ class PassThroughNode : public rclcpp_lifecycle::LifecycleNode {
   LifecycleCbReturn cleanup_and_return(LifecycleCbReturn return_state);
 
  public:
-  explicit PassThroughNode(
-      std::string_view node_name,
-      const std::shared_ptr<const fxcore::Scenario>& scenario,
-      bool intra_process_comms = false,
-      std::chrono::milliseconds discovery_timeout = 300ms)
+  explicit PassThroughNode(std::string_view node_name,
+                           const fxcore::Scenario& scenario,
+                           bool intra_process_comms = false,
+                           std::chrono::milliseconds discovery_timeout = 300ms)
       : rclcpp_lifecycle::LifecycleNode(
             std::string(node_name),
             rclcpp::NodeOptions().use_intra_process_comms(intra_process_comms)),

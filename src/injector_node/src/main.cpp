@@ -49,8 +49,7 @@ int main(int argc, char** argv) {
 
   if (pass_through) {
     auto lc_node = std::make_shared<PassThroughNode>(
-        "fault_injector",
-        std::make_shared<const fxcore::Scenario>(std::move(*scenario)), false);
+        "fault_injector", std::move(*scenario), false);
     exe.add_node(lc_node->get_node_base_interface());
     exe.spin();
   } else {
