@@ -15,7 +15,7 @@ from launch_ros.actions import SetRemap
 REMAPS = [
     # ("ros_gz_bridge", "/odom", "/odom_raw"),
     ("ros_gz_bridge", "/scan", "/scan_raw"),
-    ("ros_gz_bridge", "/tf", "/tf_raw"),
+    # ("ros_gz_bridge", "/tf", "/tf_raw"),
 ]
 
 def generate_launch_description():

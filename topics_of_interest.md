@@ -55,6 +55,7 @@ QoS profile:
 
 ==================================================================
 ## Topic: /odom
+* hz: average: 65
 Type: nav_msgs/msg/Odometry
 
 Publisher count: 1
@@ -107,6 +108,7 @@ QoS profile:
   Liveliness lease duration: Infinite
 ==================================================================
 ## Topic: /scan
+* hz: average rate: 5 (Check again. I recorded 13 once! Then checking again, with and without pass_through node on the way, it was 5.)
 Type: sensor_msgs/msg/LaserScan
 
 Publisher count: 1
@@ -204,6 +206,7 @@ QoS profile:
   Liveliness lease duration: Infinite
 ==================================================================
 ## Topic: /tf
+* hz: average: 95
 Type: tf2_msgs/msg/TFMessage
 
 Publisher count: 3
