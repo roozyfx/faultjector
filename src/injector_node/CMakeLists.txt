@@ -9,6 +9,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
+find_package(rosbag2_cpp REQUIRED)
 find_package(injector_core REQUIRED)
 
 set (SRC
@@ -21,7 +22,8 @@ add_executable(injector_node ${SRC})
 target_link_libraries(injector_node PRIVATE
   injector_core::injector_core
   ${rclcpp_TARGETS}
-  ${rclcpp_lifecycle_TARGETS})
+  ${rclcpp_lifecycle_TARGETS}
+  ${rosbag2_cpp_TARGETS})
 
 target_include_directories(injector_node PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/>
