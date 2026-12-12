@@ -36,6 +36,7 @@ class FaultInjectorNode : public rclcpp_lifecycle::LifecycleNode {
   fxcore::Scenario scenario_;
   std::chrono::milliseconds discovery_timeout_{300ms};
 
+  std::shared_ptr<rosbag2_cpp::Writer> bag_writer_;
   using InjectorUPtr = std::unique_ptr<Injector>;
   std::unordered_map<Topic, InjectorUPtr> injectors_;
 

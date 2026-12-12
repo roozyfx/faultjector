@@ -107,12 +107,19 @@ LifecycleCbReturn FaultInjectorNode::on_activate(
 
   RCLCPP_INFO(get_logger(), "on_activate() is called.");
   try {
+    if (!scenario_.record.empty()) {
+      bag_writer_ = std::make_shared<rosbag2_cpp::Writer>();
+      bag_writer_->open("record/something");  // TODO
+    }
     for (const auto& [src_topic, info] : topic_infos_) {
       RCLCPP_INFO(get_logger(), "Injecting into topic %s", src_topic.c_str());
       RCLCPP_INFO(get_logger(), "Faults count: %zu", info.faults.size());
+      const bool record{std::find(scenario_.record.cbegin(),
+                                  scenario_.record.cend(),
+                                  info.topic_name) != scenario_.record.end()};
       injectors_[src_topic] = std::make_unique<Injector>(
           *this, info.topic_name, src_topic, info.topic_type, info.qos_profile,
-          scenario_.seed, info.faults);
+          scenario_.seed, info.faults, record ? bag_writer_ : nullptr);
     }
   }
   // to catch invalid topic names during publishing
@@ -164,12 +171,13 @@ LifecycleCbReturn FaultInjectorNode::on_shutdown(
 LifecycleCbReturn FaultInjectorNode::clear_injectors_and_return(
     LifecycleCbReturn return_state) {
   injectors_.clear();
+  bag_writer_.reset();
   return return_state;
 }
 
 LifecycleCbReturn FaultInjectorNode::cleanup_and_return(
     LifecycleCbReturn return_state) {
+  clear_injectors_and_return(return_state);
   topic_infos_.clear();
-  injectors_.clear();
   return return_state;
 }
