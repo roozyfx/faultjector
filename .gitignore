@@ -90,3 +90,6 @@ docs/html/
 
 /.idea/
 /.codegraph/
+
+# bag records
+/record*/
