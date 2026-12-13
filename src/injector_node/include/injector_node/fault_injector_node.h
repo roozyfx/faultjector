@@ -46,6 +46,8 @@ class FaultInjectorNode : public rclcpp_lifecycle::LifecycleNode {
   LifecycleCbReturn clear_injectors_and_return(LifecycleCbReturn return_state);
   LifecycleCbReturn cleanup_and_return(LifecycleCbReturn return_state);
 
+  void open_bag();
+
  public:
   explicit FaultInjectorNode(
       const std::string& node_name, fxcore::Scenario scenario,

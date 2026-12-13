@@ -107,10 +107,7 @@ LifecycleCbReturn FaultInjectorNode::on_activate(
 
   RCLCPP_INFO(get_logger(), "on_activate() is called.");
   try {
-    if (!scenario_.record.empty()) {
-      bag_writer_ = std::make_shared<rosbag2_cpp::Writer>();
-      bag_writer_->open("record/something");  // TODO
-    }
+    if (!scenario_.record.empty()) open_bag();
     for (const auto& [src_topic, info] : topic_infos_) {
       RCLCPP_INFO(get_logger(), "Injecting into topic %s", src_topic.c_str());
       RCLCPP_INFO(get_logger(), "Faults count: %zu", info.faults.size());
@@ -180,4 +177,15 @@ LifecycleCbReturn FaultInjectorNode::cleanup_and_return(
   clear_injectors_and_return(return_state);
   topic_infos_.clear();
   return return_state;
+}
+
+void FaultInjectorNode::open_bag() {
+  bag_writer_ = std::make_shared<rosbag2_cpp::Writer>();
+  rosbag2_storage::StorageOptions options;
+  // Make each activation unique, since rosbag2 won't overwrite an existing
+  // directory
+  options.uri = std::format("records/{}_{:%F_%T}", scenario_.name,
+                            std::chrono::system_clock::now());
+  bag_writer_->open(options);
+  RCLCPP_INFO(get_logger(), "Recording to %s", options.uri.c_str());
 }
