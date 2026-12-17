@@ -5,6 +5,8 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
+#include <expected>
+#include <format>
 #include <memory>
 #include <rclcpp/rclcpp.hpp>
 #include <string>
@@ -14,13 +16,71 @@
 #include "geometry_msgs/msg/twist.hpp"
 
 using namespace std::chrono_literals;
+using Twist = geometry_msgs::msg::Twist;
 
 namespace {
 
 struct TimedTwist {
   std::chrono::nanoseconds t;
-  geometry_msgs::msg::Twist twist;
+  Twist twist;
 };
+
+geometry_msgs::msg::Vector3 to_vector3(const YAML::Node& node) {
+  geometry_msgs::msg::Vector3 v;
+  if (!node) return v;
+  if (!node.IsMap())
+    throw YAML::RepresentationException(node.Mark(), " is not a map");
+  for (const auto& el : node) {
+    const auto key{el.first.as<std::string>()};
+    const auto value{el.second.as<double>()};
+    if (key == "x")
+      v.x = value;
+    else if (key == "y")
+      v.y = value;
+    else if (key == "z")
+      v.z = value;
+    else
+      throw YAML::InvalidNode(key);
+  }
+  return v;
+}
+
+std::expected<std::vector<TimedTwist>, std::string> load_commands(
+    const std::string& file) {
+  try {
+    const YAML::Node messages{YAML::LoadFile(file)["messages"]};
+    if (!messages || !messages.IsSequence() || messages.size() == 0)
+      return std::unexpected("'messages' must not be empty");
+
+    std::vector<TimedTwist> commands;
+    for (const auto& message : messages) {
+      const auto index{commands.size()};
+      if (!message.IsMap() || !message["t"])
+        return std::unexpected(std::format("message {} has no 't'", index));
+      for (const auto& el : message) {
+        const auto key{el.first.as<std::string>()};
+        if (key != "t" && key != "linear" && key != "angular")
+          return std::unexpected(
+              std::format("message {} has invalid key '{}'", index, key));
+      }
+      const auto t{fxcore::parse_duration(message["t"].as<std::string>())};
+      if (!t)
+        return std::unexpected(std::format("message {} has invalid t '{}'",
+                                           index,
+                                           message["t"].as<std::string>()));
+      if (!commands.empty() && *t < commands.back().t)
+        return std::unexpected(
+            std::format("message {}'s time goes backwards", index));
+      Twist twist;
+      twist.linear = to_vector3(message["linear"]);
+      twist.angular = to_vector3(message["angular"]);
+      commands.push_back({*t, twist});
+    }
+    return commands;
+  } catch (const YAML::Exception& e) {
+    return std::unexpected(e.what());
+  }
+}
 
 class CmdVelPlayer : public rclcpp::Node {
   std::vector<TimedTwist> commands_;
@@ -73,22 +133,21 @@ class CmdVelPlayer : public rclcpp::Node {
 
 int main(int argc, char** argv) {
   rclcpp::init(argc, argv);
-
-  // TODO Sample, hard-coded commands. Move to and read from a file
-  std::vector<TimedTwist> commands;
-  geometry_msgs::msg::Twist msg;
-  msg.linear.x = 2.;
-  commands.emplace_back(1s, msg);
-  msg.linear.x = 0.;
-  msg.angular.z = 1.5708;
-  commands.emplace_back(2s, msg);
-  msg.linear.x = 2.;
-  msg.angular.z = 0;
-  commands.emplace_back(3s, msg);
-  msg.linear.x = 0.;
-  msg.angular.z = 0;
-  commands.emplace_back(4s, msg);
-  rclcpp::spin(std::make_shared<CmdVelPlayer>(std::move(commands)));
+  const std::vector<std::string> args{rclcpp::remove_ros_arguments(argc, argv)};
+  if (args.size() != 2) {
+    RCLCPP_ERROR(rclcpp::get_logger("cmd_vel_player"),
+                 "Usage: ros2 run faultjector cmd_vel_player commands.yaml");
+    rclcpp::shutdown();
+    return EXIT_FAILURE;
+  }
+  auto commands{load_commands(args[1])};
+  if (!commands) {
+    RCLCPP_ERROR(rclcpp::get_logger("cmd_vel_player"), "%s: %s",
+                 args[1].c_str(), commands.error().c_str());
+    rclcpp::shutdown();
+    return EXIT_FAILURE;
+  }
+  rclcpp::spin(std::make_shared<CmdVelPlayer>(std::move(*commands)));
   rclcpp::shutdown();
   return EXIT_SUCCESS;
 }
