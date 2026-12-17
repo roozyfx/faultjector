@@ -11,6 +11,8 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(rosbag2_cpp REQUIRED)
 find_package(injector_core REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(yaml-cpp REQUIRED)
 
 set (SRC
       src/main.cpp
@@ -30,8 +32,20 @@ target_include_directories(injector_node PUBLIC
   $<INSTALL_INTERFACE:include/${PROJECT_NAME}>)
 target_compile_features(injector_node PUBLIC c_std_99 cxx_std_23) # Require C99 and C++23
 
-install(TARGETS injector_node
+# Publishes Twist commands read from a file, for repeatable turtlesim tests
+add_executable(cmd_vel_publisher src/cmd_vel_publisher.cpp)
+target_link_libraries(cmd_vel_publisher PRIVATE
+  injector_core::injector_core
+  yaml-cpp::yaml-cpp
+  ${rclcpp_TARGETS}
+  ${geometry_msgs_TARGETS})
+target_compile_features(cmd_vel_publisher PUBLIC cxx_std_23)
+
+install(TARGETS injector_node cmd_vel_publisher
   DESTINATION lib/${PROJECT_NAME})
+
+install(DIRECTORY launch config
+  DESTINATION share/${PROJECT_NAME})
 
 # if(BUILD_TESTING)
 #   find_package(ament_lint_auto REQUIRED)
