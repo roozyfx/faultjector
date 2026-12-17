@@ -7,7 +7,7 @@ Deterministic fault injection for ROS 2 message streams.
 
 [comment]: <> "TODO: Add CI Badge"  
 
-> **Status: in development.** Not yet usable. See [Roadmap](#roadmap) for what currently works.
+> **Status: in development.** Not all planned features are complete, but already usable in a partial setup. See [Roadmap](#roadmap) for what currently works.
 
 ---
 
@@ -47,15 +47,20 @@ All randomness is drawn from a single seeded generator. All delays are measured 
 colcon build --symlink-install --packages-up-to faultjector
 source install/setup.bash
 
+## Nav2 demo
 # run one scenario against the bundled Nav2 demo
 ros2 launch faultjector scenario.launch.py scenario:=scenarios/odom_delay_200ms.yaml
+ros2 launch faultjector sim_inject.launch.py scenario:=test_scene.yaml
+# use pass_through:=true for no fault injection:
+ros2 launch faultjector sim_inject.launch.py scenario:=test_scene.yaml pass_through:=true headless:=true activate_delay:=10
+# turn auto activation off:
+ros2 launch faultjector sim_inject.launch.py scenario:=test_scene.yaml autostart:=false  
+# then in another terminal: ros2 lifecycle set /injector_node configure ...
+# or start the faultjector in one terminal, your setup in another, and set the lifecycle in another
+ros2 run faultjector injector_node your_scenario.yaml 
 
-# find the tolerance
-faultjector sweep scenarios/odom_delay.yaml --param faults.delay.mean --from 0ms --to 500ms --step 25ms
-
-# run every scenario and emit a JUnit report
-faultjector run scenarios/ --report results/junit.xml
-```
+## Turtlesim cmd_vel messages for a simple demo
+ros2 launch faultjector turtlesim_inject.launch.py 
 
 To inject into your own stack, add the injector to your launch file and remap the producer:
 
@@ -72,7 +77,7 @@ A scenario is a YAML file describing what to break, what to record, and what mus
 
 ```yaml
 name: odom_delay_200ms
-seed: 20260907
+seed: 56781234
 timeout: 90s
 
 injections:
@@ -108,7 +113,7 @@ Message type and QoS are discovered automatically; override them with `type:` an
 
 **Order is very important** with faults, it is clearly time-variant system: `delay` then `drop` isn't the same as `drop` then `delay`. Faults are applied in the order listed.
 
-`clock_skew` is the one fault that must read the message contents. It supports `sensor_msgs/msg/{LaserScan,Imu,PointCloud2}`, `nav_msgs/msg/Odometry`, and `tf2_msgs/msg/TFMessage`. Other types are passed through with a warning.
+`clock_skew` is missing at the moment and not implemented yet.
 
 
 ## Limitations
@@ -120,9 +125,10 @@ Message type and QoS are discovered automatically; override them with `type:` an
 
 ## Roadmap
 
-- [ ] `injector_core`: fault policies, seeded RNG, clock-driven delay queue
-- [ ] `injector_node`: generic pub/sub, QoS discovery, lifecycle states
-- [ ] Nav2 + Gazebo demo
+- [x] `injector_core`: fault policies, seeded RNG, clock-driven delay queue
+- [x] `injector_node`: generic pub/sub, QoS discovery, lifecycle states
+- [x] Partial Nav2 + Gazebo demo, Turtlesim as a simple test/demo
+- [x]  Full Nav2 + Gazebo demo
 - [ ] Scenario runner, assertions, JUnit output
 - [ ] Parameter sweep
 - [ ] Runtime type introspection for `clock_skew` on arbitrary types
