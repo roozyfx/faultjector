@@ -824,4 +824,27 @@ TEST_F(FaultWindow, WindowMustBeAMap) {
       "{id: f, type: drop, params: {every_nth: 2}, window: 5s}")));
 }
 
+// ---------------------------------------------------------------------------
+// parse_duration
+// ---------------------------------------------------------------------------
+
+TEST(ParseDuration, ParsesEveryUnit) {
+  EXPECT_EQ(parse_duration("2min"), Duration{2min});
+  EXPECT_EQ(parse_duration("3s"), Duration{3s});
+  EXPECT_EQ(parse_duration("250ms"), Duration{250ms});
+  EXPECT_EQ(parse_duration("7us"), Duration{7us});
+  EXPECT_EQ(parse_duration("0ns"), Duration{0ns});
+}
+
+TEST(ParseDuration, NegativeOnlyWhenAllowed) {
+  EXPECT_EQ(parse_duration("-5ms"), std::nullopt);
+  EXPECT_EQ(parse_duration("-5ms", true), Duration{-5ms});
+}
+
+TEST(ParseDuration, RejectsMalformed) {
+  for (const auto* str : {"", "10", "s", "1.5s", "10 s", "10sec", "10S",
+                          "366min0", "999999999999min"})
+    EXPECT_EQ(parse_duration(str), std::nullopt) << str;
+}
+
 }  // namespace

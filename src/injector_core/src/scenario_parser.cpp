@@ -54,26 +54,9 @@ void check_keys(
 }
 
 Duration parse_duration(const YAML::Node& node, bool is_negative = false) {
-  const std::string str{node.as<std::string>()};
-  int64_t value{};
-  static constexpr std::pair<std::string_view, int64_t> kUnits[]{
-      {"min", 60'000'000'000},
-      {"s", 1'000'000'000},
-      {"ms", 1'000'000},
-      {"us", 1'000},
-      {"ns", 1}};
-  static constexpr int64_t kMaxNs{
-      std::chrono::nanoseconds{std::chrono::days{365}}.count()};
-  const auto [unit, ec] =
-      std::from_chars(str.data(), str.data() + str.size(), value);
-  // const std::string_view unit{rest, str.data() + str.size()};
-
-  for (const auto& [u, factor] : kUnits) {
-    if (unit == u && ec == std::errc() && (is_negative || value >= 0) &&
-        value <= kMaxNs / factor && value >= -kMaxNs / factor) {
-      return Duration{value * factor};
-    }
-  }
+  if (const auto duration{
+          fxcore::parse_duration(node.as<std::string>(), is_negative)})
+    return *duration;
   throw YAML::RepresentationException(node.Mark(), "invalid value");
 }
 
@@ -347,4 +330,28 @@ std::expected<Scenario, std::string> fxcore::parse_scenario(
   } catch (const std::exception& e) {
     return std::unexpected(std::format("{}", e.what()));
   }
+}
+
+std::optional<Duration> fxcore::parse_duration(std::string_view str,
+                                               bool allow_negative) {
+  int64_t value{};
+  static constexpr std::pair<std::string_view, int64_t> kUnits[]{
+      {"min", 60'000'000'000},
+      {"s", 1'000'000'000},
+      {"ms", 1'000'000},
+      {"us", 1'000},
+      {"ns", 1}};
+  static constexpr int64_t kMaxNs{
+      std::chrono::nanoseconds{std::chrono::days{365}}.count()};
+  const auto [unit_begin, ec] =
+      std::from_chars(str.data(), str.data() + str.size(), value);
+  const std::string_view unit{unit_begin, str.data() + str.size()};
+
+  for (const auto& [u, factor] : kUnits) {
+    if (unit == u && ec == std::errc() && (allow_negative || value >= 0) &&
+        value <= kMaxNs / factor && value >= -kMaxNs / factor) {
+      return Duration{value * factor};
+    }
+  }
+  return std::nullopt;
 }
