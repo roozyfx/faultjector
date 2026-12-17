@@ -1,0 +1,20 @@
+# Draw an Octagon (without faults)
+messages:
+  - { t: 0s, linear: { x: 2.0 } }    
+  # turn left 45 degrees       
+  - { t: 1s, angular: { z: 0.785398 } }       
+  - { t: 2s, linear: { x: 2.0 } }
+  - { t: 3s, angular: { z: 0.785398 } }       
+  - { t: 4s, linear: { x: 2.0 } }
+  - { t: 5s, angular: { z: 0.785398 } }       
+  - { t: 6s, linear: { x: 2.0 } }
+  - { t: 7s, angular: { z: 0.785398 } }       
+  - { t: 8s, linear: { x: 2.0 } }
+  - { t: 9s, angular: { z: 0.785398 } }       
+  - { t: 10s, linear: { x: 2.0 } }
+  - { t: 11s, angular: { z: 0.785398 } }       
+  - { t: 12s, linear: { x: 2.0 } }
+  - { t: 13s, angular: { z: 0.785398 } }       
+  - { t: 14s, linear: { x: 2.0 } }
+  # stop
+  - { t: 15s }             

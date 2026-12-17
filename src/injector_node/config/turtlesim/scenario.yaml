@@ -1,0 +1,16 @@
+name: turtlesim_cmd_vel_demo
+seed: 20261217
+timeout: 30s
+
+injections:
+  - topic: /turtle1/cmd_vel 
+    source: /cmd_vel_raw    
+    faults:
+      - id: cmd_vel_drop
+        type: drop
+        params: { every_nth: 4 }
+      # - id: cmd_vel_lag
+      #   type: delay
+      #   params: { mean: 1s, jitter: 100ms }
+
+record: [/turtle1/cmd_vel, /turtle1/pose]
